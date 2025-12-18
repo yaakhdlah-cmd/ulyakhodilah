@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Manajemen Mahasiswa</title>
+    <style>
+      :root {
+        --bg-deep: #05080f;
+        --card-navy: #111720;
+        --accent-blue: #38bdf8;
+        --text-main: #f1f5f9;
+        --border: rgba(255, 255, 255, 0.08);
+      }
+
+      body {
+        background-color: var(--bg-deep);
+        background-image: radial-gradient(
+          circle at 50% -20%,
+          #161e2b 0%,
+          #05080f 80%
+        );
+        color: var(--text-main);
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+      }
+
+      /* --- POPUP PESAN GLASSMORPHISM CEPAT --- */
+      #message-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(5, 8, 15, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10001;
+        backdrop-filter: blur(4px);
+        transition: opacity 0.3s ease;
+      }
+
+      .message-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        padding: 15px 35px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        transform: scale(0.9);
+        animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+      }
+
+      .message-card h2 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 3px;
+        color: white;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      @keyframes popIn {
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* --- OVERLAY LOGIN --- */
+      #login-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(5, 8, 15, 0.75);
+        backdrop-filter: blur(20px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+
+      /* --- DASHBOARD --- */
+      .container {
+        width: 100%;
+        max-width: 1100px;
+        padding: 40px 20px;
+        opacity: 0.4;
+        pointer-events: none;
+        transition: 0.5s;
+      }
+
+      .logged-in .container {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .card {
+        background: var(--card-navy);
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid var(--border);
+        margin-bottom: 25px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        background: #070a0f;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        color: white;
+        margin-top: 10px;
+        box-sizing: border-box;
+        outline: none;
+      }
+
+      .btn-main {
+        background: linear-gradient(135deg, #38bdf8, #6366f1);
+        border: none;
+        padding: 12px 25px;
+        border-radius: 10px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 15px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      th {
+        text-align: left;
+        padding: 18px;
+        background: rgba(0, 0, 0, 0.4);
+        color: #94a3b8;
+        font-size: 13px;
+      }
+      td {
+        padding: 18px;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body id="mainBody">
+    <div id="message-overlay">
+      <div class="message-card">
+        <h2 id="overlay-text">SELAMAT DATANG</h2>
+      </div>
+    </div>
+
+    <div id="login-overlay">
+      <div class="card" style="width: 350px; text-align: center">
+        <h2 style="margin-top: 0">Masuk Sistem</h2>
+        <p style="color: #94a3b8; font-size: 13px; margin-bottom: 20px">
+          Gunakan password: unitnominjj
+        </p>
+        <input
+          type="password"
+          id="passInput"
+          placeholder="Masukkan Password..."
+          onkeypress="handleKeyPress(event)"
+        />
+        <button class="btn-main" onclick="prosesLogin()">Login</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <header
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 30px;
+        "
+      >
+        <div>
+          <span
+            style="
+              background: #0ea5e9;
+              padding: 4px 12px;
+              border-radius: 20px;
+              font-size: 12px;
+              font-weight: bold;
+            "
+            >Dashboard Mahasiswa</span
+          >
+          <h1 style="margin: 10px 0 0 0; font-size: 32px">Data Mahasiswa</h1>
+          <p id="sub-header-text" style="color: #94a3b8; margin: 5px 0 0 0">
+            Silakan login terlebih dahulu.
+          </p>
+        </div>
+        <button
+          onclick="prosesLogout()"
+          style="
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+          "
+        >
+          Logout
+        </button>
+      </header>
+
+      <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 25px">
+        <div class="card">
+          <h3>Tambah / Edit Data</h3>
+          <input type="hidden" id="editIndex" />
+          <input type="text" id="nama" placeholder="Nama Mahasiswa..." />
+          <input type="text" id="nim" placeholder="NIM..." />
+          <input type="text" id="jurusan" placeholder="Jurusan..." />
+          <input type="email" id="email" placeholder="email@student.ac.id" />
+          <button class="btn-main" onclick="simpanData()" id="btnSubmit">
+            Simpan
+          </button>
+        </div>
+
+        <div class="card">
+          <h3>Urutkan & Cari</h3>
+          <input
+            type="text"
+            id="searchBar"
+            oninput="cariData()"
+            placeholder="Cari Nama atau NIM..."
+          />
+          <div style="display: flex; gap: 10px; margin-top: 20px">
+            <button
+              class="btn-main"
+              style="background: #1e293b; margin: 0"
+              onclick="sortData('asc')"
+            >
+              Ascending ↑
+            </button>
+            <button
+              class="btn-main"
+              style="background: #1e293b; margin: 0"
+              onclick="sortData('desc')"
+            >
+              Descending ↓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0; overflow: hidden">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>NIM</th>
+              <th>Jurusan</th>
+              <th>Email</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="mhsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // Fungsi tambahan agar tombol Enter berfungsi
+      function handleKeyPress(event) {
+        if (event.key === "Enter") {
+          prosesLogin();
+        }
+      }
+
+      function triggerMessage(text, callback) {
+        const overlay = document.getElementById("message-overlay");
+        const overlayText = document.getElementById("overlay-text");
+        overlayText.innerText = text;
+        overlay.style.display = "flex";
+        overlay.style.opacity = "1";
+
+        // DURASI DIPERCEPAT (Hanya tampil 0.7 detik)
+        setTimeout(() => {
+          overlay.style.opacity = "0";
+          setTimeout(() => {
+            overlay.style.display = "none";
+            if (callback) callback();
+          }, 300);
+        }, 700);
+      }
+
+      function prosesLogin() {
+        if (document.getElementById("passInput").value === "unitnominjj") {
+          document.getElementById("login-overlay").style.display = "none";
+
+          // MENGUBAH TEKS SUB-HEADER
+          document.getElementById("sub-header-text").innerText =
+            "Login berhasil. Selamat datang!";
+
+          triggerMessage("SELAMAT DATANG", () => {
+            document.getElementById("mainBody").classList.add("logged-in");
+          });
+          renderTable();
+        } else {
+          alert("Password Salah!");
+        }
+      }
+
+      function prosesLogout() {
+        triggerMessage("SAMPAI JUMPA LAGI", () => {
+          location.reload();
+        });
+      }
+
+      // --- Logika Data ---
+      let dataMhs = JSON.parse(localStorage.getItem("db_mhs")) || [];
+      function renderTable(data = dataMhs) {
+        const tbody = document.getElementById("mhsTableBody");
+        tbody.innerHTML = "";
+        data.forEach((m, i) => {
+          tbody.innerHTML += `<tr><td>${m.nama}</td><td>${m.nim}</td><td>${m.jurusan}</td><td>${m.email}</td>
+                <td><span style="color:#38bdf8; cursor:pointer; margin-right:15px;" onclick="isiEdit(${i})">Edit</span>
+                <span style="color:#ef4444; cursor:pointer;" onclick="hapusData(${i})">Hapus</span></td></tr>`;
+        });
+      }
+      function simpanData() {
+        const m = {
+          nama: document.getElementById("nama").value,
+          nim: document.getElementById("nim").value,
+          jurusan: document.getElementById("jurusan").value,
+          email: document.getElementById("email").value,
+        };
+        const idx = document.getElementById("editIndex").value;
+        if (!m.nama || !m.nim) return alert("Isi data!");
+        if (idx === "") dataMhs.push(m);
+        else dataMhs[idx] = m;
+        localStorage.setItem("db_mhs", JSON.stringify(dataMhs));
+        document.querySelectorAll("input").forEach((i) => (i.value = ""));
+        document.getElementById("editIndex").value = "";
+        renderTable();
+      }
+      function isiEdit(i) {
+        const m = dataMhs[i];
+        document.getElementById("nama").value = m.nama;
+        document.getElementById("nim").value = m.nim;
+        document.getElementById("jurusan").value = m.jurusan;
+        document.getElementById("email").value = m.email;
+        document.getElementById("editIndex").value = i;
+        document.getElementById("btnSubmit").innerText = "Update";
+      }
+      function hapusData(i) {
+        if (confirm("Hapus?")) {
+          dataMhs.splice(i, 1);
+          localStorage.setItem("db_mhs", JSON.stringify(dataMhs));
+          renderTable();
+        }
+      }
+      function sortData(order) {
+        dataMhs.sort((a, b) =>
+          order === "asc"
+            ? a.nama.localeCompare(b.nama)
+            : b.nama.localeCompare(a.nama)
+        );
+        renderTable();
+      }
+      function cariData() {
+        const key = document.getElementById("searchBar").value.toLowerCase();
+        renderTable(
+          dataMhs.filter(
+            (m) => m.nama.toLowerCase().includes(key) || m.nim.includes(key)
+          )
+        );
+      }
+      renderTable();
+    </script>
+  </body>
+</html>
